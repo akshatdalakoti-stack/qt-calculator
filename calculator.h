@@ -5,6 +5,7 @@
 #include <QString>
 
 class QLineEdit;
+class QLabel;
 
 class Calculator : public QWidget
 {
@@ -15,12 +16,15 @@ public:
 
 private slots:
     void calcButtonThing();
+    void minimizeWindow();
+    void closeWindow();
 
 private:
     QLineEdit *display;
     double calcFirst;
     QString calcSign;
     bool calcNew;
+    QLabel *titleLabel;
 };
 
 #endif

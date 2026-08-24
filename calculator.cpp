@@ -3,21 +3,59 @@
 #include <QPushButton>
 #include <QLineEdit>
 #include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
 
-Calculator::Calculator(QWidget *parent) : QWidget(parent)
+Calculator::Calculator(QWidget *parent) : QWidget(parent), titleLabel(nullptr)
 {
     calcFirst = 0;
     calcNew = true;
 
     setWindowTitle("Calculator");
-    setStyleSheet("background-color: #e8f0f7;");
+    setWindowFlags(Qt::FramelessWindowHint | Qt::Window);
+    setFixedSize(400, 470);
+    setStyleSheet("background-color: #f3f3f3;");
+
+    QVBoxLayout *rootLayout = new QVBoxLayout(this);
+    rootLayout->setContentsMargins(0, 0, 0, 10);
+    rootLayout->setSpacing(8);
+
+    QWidget *titleBar = new QWidget(this);
+    titleBar->setObjectName("titleBar");
+    titleBar->setFixedHeight(42);
+    titleBar->setFixedWidth(400);
+    titleBar->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    titleBar->setStyleSheet("#titleBar { background-color: #f3f3f3; }");
+    QHBoxLayout *titleLayout = new QHBoxLayout(titleBar);
+    titleLayout->setContentsMargins(16, 0, 0, 0);
+    titleLayout->setSpacing(0);
+
+    titleLabel = new QLabel("Calculator", titleBar);
+    titleLabel->setStyleSheet("color: #1b1b1b; font: 600 10pt 'Segoe UI';");
+    titleLayout->addWidget(titleLabel);
+    titleLayout->addStretch();
+
+    QPushButton *minimizeButton = new QPushButton("−", titleBar);
+    QPushButton *closeButton = new QPushButton("×", titleBar);
+    for (QPushButton *button : {minimizeButton, closeButton}) {
+        button->setFixedSize(46, 42);
+        button->setCursor(Qt::PointingHandCursor);
+        button->setStyleSheet("QPushButton { border: none; background: transparent; color: #1b1b1b; font: 16pt 'Segoe UI'; } QPushButton:hover { background: #e5e5e5; }");
+        titleLayout->addWidget(button);
+    }
+    closeButton->setStyleSheet("QPushButton { border: none; background: transparent; color: #1b1b1b; font: 16pt 'Segoe UI'; } QPushButton:hover { background: #c42b1c; color: white; }");
+    connect(minimizeButton, &QPushButton::clicked, this, &Calculator::minimizeWindow);
+    connect(closeButton, &QPushButton::clicked, this, &Calculator::closeWindow);
 
     display = new QLineEdit("0");
     display->setReadOnly(true);
     display->setStyleSheet("background-color: white; color: black;");
 
-    QGridLayout *layout = new QGridLayout(this);
+    QGridLayout *layout = new QGridLayout;
+    layout->setContentsMargins(12, 0, 12, 0);
+    layout->setSpacing(7);
     layout->addWidget(display, 0, 0, 1, 4);
+    rootLayout->addLayout(layout);
 
     QStringList numbers = {"7", "8", "9", "4", "5", "6", "1", "2", "3"};
     int index = 0;
@@ -60,6 +98,16 @@ Calculator::Calculator(QWidget *parent) : QWidget(parent)
     connect(zeroButton, SIGNAL(clicked()), this, SLOT(calcButtonThing()));
     connect(decimalButton, SIGNAL(clicked()), this, SLOT(calcButtonThing()));
     connect(equalButton, SIGNAL(clicked()), this, SLOT(calcButtonThing()));
+}
+
+void Calculator::minimizeWindow()
+{
+    showMinimized();
+}
+
+void Calculator::closeWindow()
+{
+    close();
 }
 
 void Calculator::calcButtonThing()
